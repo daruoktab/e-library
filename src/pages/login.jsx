@@ -3,19 +3,35 @@ import { useNavigate } from "react-router-dom";
 import "../styles/login.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { Link } from "react-router-dom";
+import apiClient from "../utils/api";
 
 const gambarlogin = new URL("../asset/gambarlogin.png", import.meta.url).href;
 
 const Login = () => {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const navigate = useNavigate(); // ✅ gunakan useNavigate dari react-router
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError("");
 
-    // di sini nanti kamu bisa tambahkan validasi login, misal cek email & password
-    // sementara kita langsung arahkan ke halaman Home
-    navigate("/home"); // ✅ pindah ke route /home setelah klik tombol login
+    try {
+      const response = await apiClient.post("/login", {
+        email,
+        password,
+      });
+
+      navigate("/home");
+    } catch (err) {
+      setError(err.response?.data?.message || "Login failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -43,11 +59,19 @@ const Login = () => {
           <h2>Hello! Welcome back.</h2>
           <p>Login with the data you entered during Registration.</p>
 
+          {error && <p className="error-message">{error}</p>}
+
           <form onSubmit={handleLogin}>
             <label>
               Email Address<span className="required">*</span>
             </label>
-            <input type="email" placeholder="fatima001@gmail.com" required />
+            <input
+              type="email"
+              placeholder="fatima001@gmail.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
 
             <label>
               Password<span className="required">*</span>
@@ -56,6 +80,8 @@ const Login = () => {
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder=""
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required
               />
               <span
@@ -70,9 +96,8 @@ const Login = () => {
               <Link to="/lupaPassword">Forgot Password?</Link>
             </div>
 
-            {/* ✅ tombol login yang akan pindah ke Home */}
-            <button type="submit" className="login-button">
-              Login Now
+            <button type="submit" className="login-button" disabled={loading}>
+              {loading ? "Logging in..." : "Login Now"}
             </button>
           </form>
 

@@ -1,48 +1,47 @@
 import React, { useEffect, useState } from "react";
 import "../styles/peminjamanAktif.css";
 
+const mockLoans = [
+  { id: 1, bookTitle: 'The Lord of the Rings', dueDate: '2025-11-03', status: 'On Loan', cover: 'https://via.placeholder.com/150x200?text=Book+Cover' },
+  { id: 2, bookTitle: 'Pride and Prejudice', dueDate: '2025-10-29', status: 'On Loan', cover: 'https://via.placeholder.com/150x200?text=Book+Cover' },
+  { id: 3, bookTitle: 'To Kill a Mockingbird', dueDate: '2025-10-20', status: 'Overdue', cover: 'https://via.placeholder.com/150x200?text=Book+Cover' },
+];
+
 export default function PeminjamanAktif() {
-  const [user, setUser] = useState(null);
-  const [peminjaman, setPeminjaman] = useState([]);
+  const [loans, setLoans] = useState([]);
 
   useEffect(() => {
-    const userData = JSON.parse(localStorage.getItem("user"));
-    const peminjamanData =
-      JSON.parse(localStorage.getItem("peminjamanAktif")) || [];
-
-    setUser(userData);
-    setPeminjaman(peminjamanData);
+    // Simulate fetching active loans
+    setLoans(mockLoans);
   }, []);
 
   return (
     <div className="peminjaman-container">
-      <h2 className="judul-halaman">Peminjaman Aktif</h2>
+      <h2 className="judul-halaman">Active Loans</h2>
 
       <div className="info-section">
-        {user && <h3>Halo {user.username}!</h3>}
-        {peminjaman.length > 0 ? (
-          <p>Kamu sedang meminjam {peminjaman.length} buku.</p>
+        {loans.length > 0 ? (
+          <p>You have {loans.length} active loans.</p>
         ) : (
-          <p>Belum ada buku yang dipinjam.</p>
+          <p>You have no active loans.</p>
         )}
       </div>
 
       <div className="daftar-buku">
-        {peminjaman.map((buku, index) => (
-          <div className="buku-card" key={index}>
-            <img src={buku.cover} alt={buku.judul} className="buku-cover" />
-            <p className="buku-judul">{buku.judul}</p>
-            <div className="buku-status">
-              <span
-                className={`status-dot ${
-                  buku.status === "Masih Aktif"
-                    ? "hijau"
-                    : buku.status === "Terlambat"
-                    ? "merah"
-                    : "oranye"
-                }`}
-              ></span>
-              <span>{buku.status}</span>
+        {loans.map((loan) => (
+          <div className="buku-card" key={loan.id}>
+            <img src={loan.cover} alt={loan.bookTitle} className="buku-cover" />
+            <div className="buku-info">
+              <p className="buku-judul">{loan.bookTitle}</p>
+              <p className="buku-due-date">Due Date: {loan.dueDate}</p>
+              <div className="buku-status">
+                <span
+                  className={`status-dot ${
+                    loan.status === "On Loan" ? "green" : "red"
+                  }`}
+                ></span>
+                <span>{loan.status}</span>
+              </div>
             </div>
           </div>
         ))}

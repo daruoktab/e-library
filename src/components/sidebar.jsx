@@ -1,12 +1,11 @@
-import React, { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import "./sidebar.css";
-import LogoutPopup from "../pages/logoutPopup"; // ⬅️ import popup
+import LogoutPopup from "../pages/logoutPopup.jsx";
 import {
   FaThLarge,
   FaBook,
   FaClipboardList,
-  FaCalendarAlt,
   FaCog,
   FaUser,
   FaBell,
@@ -22,15 +21,30 @@ const Sidebar = () => {
   const currentPath = location.pathname;
   const [openSettings, setOpenSettings] = useState(false);
   const [showLogout, setShowLogout] = useState(false); // ⬅️ state untuk popup
+  const [user, setUser] = useState(null);
+
+  useEffect(() => {
+    const userData = localStorage.getItem("user");
+    if (userData) {
+      setUser(JSON.parse(userData));
+    }
+  }, []);
 
   const menuItems = [
     { path: "/home", label: "Beranda", icon: <FaHome /> },
     { path: "/totalBuku", label: "Total Buku", icon: <FaBook /> },
+    { path: "/authors", label: "Penulis", icon: <FaUser /> },
+    { path: "/categories", label: "Kategori", icon: <FaThLarge /> },
     { path: "/pinjamBuku", label: "Pinjam Buku", icon: <FaBookOpenReader /> },
     {
       path: "/peminjaman",
       label: "Peminjaman Aktif",
       icon: <FaClipboardList />,
+    },
+    {
+      path: "/member-fines",
+      label: "Denda Saya",
+      icon: <FaBell />,
     },
   ];
 
@@ -55,6 +69,17 @@ const Sidebar = () => {
               </Link>
             </li>
           ))}
+
+          {user && user.role === "admin" && (
+            <li
+              className={currentPath === "/admin" ? "active" : ""}
+            >
+              <Link to="/admin">
+                <span className="icon"><FaThLarge /></span>
+                <span>Admin Dashboard</span>
+              </Link>
+            </li>
+          )}
 
           <li
             className="dropdown"

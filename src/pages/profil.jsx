@@ -1,74 +1,53 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { FaPen } from "react-icons/fa";
 import "../styles/profil.css";
 import { Link } from "react-router-dom";
+import apiClient from "../utils/api";
 
 const defaultAvatar = new URL("../asset/profil.png", import.meta.url).href;
 
-export default function Profil() {
-  const [nama, setNama] = useState("Fahtymah");
-  const [email, setEmail] = useState("fahtymah@gmail.com");
-  const [fotoProfil, setFotoProfil] = useState(defaultAvatar);
+const mockUser = {
+  name: "John Doe",
+  email: "john.doe@example.com",
+  avatar: defaultAvatar,
+};
 
-  const [editNama, setEditNama] = useState(false);
-  const [editEmail, setEditEmail] = useState(false);
-  const [isChanged, setIsChanged] = useState(false);
+export default function Profil() {
+  const [user, setUser] = useState({});
+  const [isEditing, setIsEditing] = useState(false);
   const [notif, setNotif] = useState({ show: false, message: "", type: "" });
 
-  const handleUploadFoto = (e) => {
+  useEffect(() => {
+    // Simulate fetching user data
+    setUser(mockUser);
+  }, []);
+
+  const handleImageUpload = (e) => {
     const file = e.target.files[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = () => {
-        setFotoProfil(reader.result);
-        setIsChanged(true);
+        setUser({ ...user, avatar: reader.result });
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleEditNama = () => setEditNama(true);
-  const handleEditEmail = () => setEditEmail(true);
-
-  const handleChangeNama = (e) => {
-    setNama(e.target.value);
-    setIsChanged(true);
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setUser({ ...user, [name]: value });
   };
 
-  const handleChangeEmail = (e) => {
-    setEmail(e.target.value);
-    setIsChanged(true);
-  };
+  const handleSave = async () => {
+    // Simulate saving data to the backend
+    console.log("Saving user data:", user);
+    // In a real app, you would make an API call here:
+    // await apiClient.put("/profile", user);
 
-  const validateEmail = (email) => /\S+@\S+\.\S+/.test(email);
-
-  const handleSimpan = () => {
-    if (!nama.trim() || !email.trim()) {
-      setNotif({
-        show: true,
-        message: "Nama dan email tidak boleh kosong!",
-        type: "error",
-      });
-      setTimeout(() => setNotif({ show: false }), 3000);
-      return;
-    }
-
-    if (!validateEmail(email)) {
-      setNotif({
-        show: true,
-        message: "Format email tidak valid!",
-        type: "error",
-      });
-      setTimeout(() => setNotif({ show: false }), 3000);
-      return;
-    }
-
-    setEditNama(false);
-    setEditEmail(false);
-    setIsChanged(false);
+    setIsEditing(false);
     setNotif({
       show: true,
-      message: "✅ Perubahan berhasil disimpan!",
+      message: "Profile updated successfully!",
       type: "success",
     });
     setTimeout(() => setNotif({ show: false }), 3000);
@@ -77,10 +56,10 @@ export default function Profil() {
   return (
     <div className="profil-container">
       <div className="profil-card">
-        <h2>Profil Saya</h2>
+        <h2>My Profile</h2>
 
         <div className="profil-foto-container">
-          <img src={fotoProfil} alt="Foto Profil" className="profil-foto" />
+          <img src={user.avatar} alt="Profile Avatar" className="profil-foto" />
           <label htmlFor="upload-foto" className="edit-foto-icon">
             <FaPen />
           </label>
@@ -88,47 +67,43 @@ export default function Profil() {
             id="upload-foto"
             type="file"
             accept="image/*"
-            onChange={handleUploadFoto}
+            onChange={handleImageUpload}
             style={{ display: "none" }}
           />
         </div>
 
-        <p className="profil-info">
-          Informasi mengenai profil anda ada disini !
-        </p>
-
         <div className="profil-form">
-          <label>Nama Lengkap</label>
+          <label>Full Name</label>
           <div className="input-with-icon">
             <input
               type="text"
-              value={nama}
-              disabled={!editNama}
-              onChange={handleChangeNama}
-              placeholder="Masukkan nama lengkap"
+              name="name"
+              value={user.name || ''}
+              disabled={!isEditing}
+              onChange={handleChange}
             />
-            <FaPen className="edit-icon" onClick={handleEditNama} />
+            {!isEditing && <FaPen className="edit-icon" onClick={() => setIsEditing(true)} />}
           </div>
 
           <label>Email</label>
           <div className="input-with-icon">
             <input
               type="email"
-              value={email}
-              disabled={!editEmail}
-              onChange={handleChangeEmail}
-              placeholder="Masukkan email anda"
+              name="email"
+              value={user.email || ''}
+              disabled={!isEditing}
+              onChange={handleChange}
             />
-            <FaPen className="edit-icon" onClick={handleEditEmail} />
+            {!isEditing && <FaPen className="edit-icon" onClick={() => setIsEditing(true)} />}
           </div>
 
           <Link to="/ubahPassword">
-            <button className="ubah-password-btn">Ubah Password</button>
+            <button className="ubah-password-btn">Change Password</button>
           </Link>
 
-          {isChanged && (
-            <button className="simpan-btn" onClick={handleSimpan}>
-              Simpan Perubahan
+          {isEditing && (
+            <button className="simpan-btn" onClick={handleSave}>
+              Save Changes
             </button>
           )}
         </div>

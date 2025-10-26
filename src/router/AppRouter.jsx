@@ -1,19 +1,23 @@
-import React from "react";
 import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
 
-import Home from "../pages/Home";
-import Login from "../pages/login";
-import Register from "../pages/register";
-import Profile from "../pages/profil";
-import DetailBuku from "../pages/detailBuku";
-import LogoutPopup from "../pages/logoutPopup";
-import Notifikasi from "../pages/notifikasi";
-import PeminjamanAktif from "../pages/peminjamanAktif";
-import PinjamBuku from "../pages/pinjamBuku";
-import TotalBuku from "../pages/totalBuku";
-import UbahPassword from "../pages/ubahPassword";
-import LupaPassword from "../pages/lupaPassword";
-import Sidebar from "../components/sidebar"; // pastikan path sudah benar
+import Home from "../pages/Home.jsx";
+import Login from "../pages/login.jsx";
+import Register from "../pages/register.jsx";
+import Profile from "../pages/profil.jsx";
+import DetailBuku from "../pages/detailBuku.jsx";
+import Notifikasi from "../pages/notifikasi.jsx";
+import PeminjamanAktif from "../pages/peminjamanAktif.jsx";
+import PinjamBuku from "../pages/pinjamBuku.jsx";
+import TotalBuku from "../pages/totalBuku.jsx";
+import UbahPassword from "../pages/ubahPassword.jsx";
+import LupaPassword from "../pages/lupaPassword.jsx";
+import AdminDashboard from "../pages/AdminDashboard.jsx";
+import MemberFines from "../pages/memberFines.jsx";
+import Authors from "../pages/authors.jsx";
+import AuthorDetail from "../pages/authorDetail.jsx";
+import Categories from "../pages/categories.jsx";
+import CategoryDetail from "../pages/categoryDetail.jsx";
+import Sidebar from "../components/sidebar.jsx";
 
 // Komponen pembungkus agar Sidebar bisa beradaptasi dengan route
 function AppRoutes() {
@@ -52,8 +56,15 @@ function AppRoutes() {
           <Route path="/notification" element={<Notifikasi />} />
           <Route path="/peminjaman" element={<PeminjamanAktif />} />
           <Route path="/pinjamBuku" element={<PinjamBuku />} />
+          <Route path="/pinjamBuku/:id" element={<PinjamBuku />} />
           <Route path="/totalBuku" element={<TotalBuku />} />
           <Route path="/ubahPassword" element={<UbahPassword />} />
+          <Route path="/admin" element={<AdminDashboard />} />
+          <Route path="/member-fines" element={<MemberFines />} />
+          <Route path="/authors" element={<Authors />} />
+          <Route path="/authors/:id" element={<AuthorDetail />} />
+          <Route path="/categories" element={<Categories />} />
+          <Route path="/categories/:id" element={<CategoryDetail />} />
         </Routes>
       </div>
     </div>

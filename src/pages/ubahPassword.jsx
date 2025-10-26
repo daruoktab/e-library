@@ -3,69 +3,77 @@ import "../styles/ubahPassword.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 
 const UbahPassword = () => {
-  const [showPassword, setShowPassword] = useState({
-    lama: false,
-    baru: false,
-    verifikasi: false,
-  });
-
-  const togglePassword = (field) => {
-    setShowPassword({ ...showPassword, [field]: !showPassword[field] });
-  };
+  const [oldPassword, setOldPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showOldPassword, setShowOldPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    alert("Password berhasil disimpan!");
+    if (newPassword !== confirmPassword) {
+      alert("New passwords do not match!");
+      return;
+    }
+    // In a real app, you would make an API call to change the password
+    alert("Password changed successfully!");
   };
 
   return (
     <div className="ubahpassword-container">
       <div className="ubahpassword-box">
-        <h2 className="ubahpassword-title">Ubah Password</h2>
-        <p className="ubahpassword-subtitle">Ubah Password Anda Disini</p>
+        <h2 className="ubahpassword-title">Change Password</h2>
+        <p className="ubahpassword-subtitle">Change your password here</p>
 
         <form onSubmit={handleSubmit}>
-          {/* Password Lama */}
           <div className="form-group">
-            <label>Password Lama</label>
+            <label>Old Password</label>
             <div className="input-wrapper">
               <input
-                type={showPassword.lama ? "text" : "password"}
-                placeholder=""
+                type={showOldPassword ? "text" : "password"}
+                value={oldPassword}
+                onChange={(e) => setOldPassword(e.target.value)}
                 required
               />
-              <span onClick={() => togglePassword("lama")}></span>
+              <span onClick={() => setShowOldPassword(!showOldPassword)}>
+                {showOldPassword ? <FaEyeSlash /> : <FaEye />}
+              </span>
             </div>
           </div>
 
-          {/* Password Baru */}
           <div className="form-group">
-            <label>Password Baru</label>
+            <label>New Password</label>
             <div className="input-wrapper">
               <input
-                type={showPassword.baru ? "text" : "password"}
-                placeholder=""
+                type={showNewPassword ? "text" : "password"}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
                 required
               />
-              <span onClick={() => togglePassword("baru")}></span>
+              <span onClick={() => setShowNewPassword(!showNewPassword)}>
+                {showNewPassword ? <FaEyeSlash /> : <FaEye />}
+              </span>
             </div>
           </div>
 
-          {/* Verifikasi Password */}
           <div className="form-group">
-            <label>Verifikasi Password Baru</label>
+            <label>Verify New Password</label>
             <div className="input-wrapper">
               <input
-                type={showPassword.verifikasi ? "text" : "password"}
-                placeholder=""
+                type={showConfirmPassword ? "text" : "password"}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
                 required
               />
-              <span onClick={() => togglePassword("verifikasi")}></span>
+              <span onClick={() => setShowConfirmPassword(!showConfirmPassword)}>
+                {showConfirmPassword ? <FaEyeSlash /> : <FaEye />}
+              </span>
             </div>
           </div>
 
           <button type="submit" className="simpan-btn">
-            Simpan Password
+            Save Password
           </button>
         </form>
       </div>

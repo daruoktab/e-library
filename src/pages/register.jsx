@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import "../styles/register.css";
 import { FaEye, FaEyeSlash } from "react-icons/fa";
 import { Link, useNavigate } from "react-router-dom";
+import apiClient from "../utils/api";
 
 // ✅ Gunakan new URL agar path gambar selalu benar di semua bundler
 const logo = new URL("../asset/logo.png", import.meta.url).href;
@@ -10,14 +11,35 @@ const gambarregister = new URL("../asset/gambarregister.png", import.meta.url)
 const gambarorange = new URL("../asset/gambarorange.png", import.meta.url).href;
 
 const Register = () => {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const navigate = useNavigate(); // ✅ Tambahkan untuk navigasi antar halaman
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const navigate = useNavigate();
 
   // ✅ Fungsi ketika tombol Sign Up diklik
-  const handleSubmit = (e) => {
-    e.preventDefault(); // supaya halaman tidak reload
-    // 👉 Di sini kamu bisa tambahkan logika validasi atau API call nanti
-    navigate("/home"); // setelah sukses, langsung pindah ke halaman Home
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+    setError("");
+
+    try {
+      const response = await apiClient.post("/register", {
+        name,
+        email,
+        username,
+        password,
+      });
+
+      navigate("/home");
+    } catch (err) {
+      setError(err.response?.data?.message || "Registration failed. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -29,27 +51,47 @@ const Register = () => {
             Please Fill this form to create an Account
           </h3>
 
+          {error && <p className="error-message">{error}</p>}
+
           {/* ✅ Panggil handleSubmit di form */}
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label>
                 Full Name <span>*</span>
               </label>
-              <input type="text" placeholder="Enter your full name" required />
+              <input
+                type="text"
+                placeholder="Enter your full name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
             </div>
 
             <div className="form-group">
               <label>
                 Email Address <span>*</span>
               </label>
-              <input type="email" placeholder="Enter your email" required />
+              <input
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                required
+              />
             </div>
 
             <div className="form-group">
               <label>
                 Username <span>*</span>
               </label>
-              <input type="text" placeholder="Enter your username" required />
+              <input
+                type="text"
+                placeholder="Enter your username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                required
+              />
             </div>
 
             <div className="form-group password-group">
@@ -60,18 +102,22 @@ const Register = () => {
                 <input
                   type={showPassword ? "text" : "password"}
                   placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   required
                 />
                 <span
                   className="toggle-password"
                   onClick={() => setShowPassword(!showPassword)}
-                ></span>
+                >
+                  {showPassword ? <FaEyeSlash /> : <FaEye />}
+                </span>
               </div>
             </div>
 
             {/* ✅ Tombol Sign Up */}
-            <button type="submit" className="signup-btn">
-              Sign Up
+            <button type="submit" className="signup-btn" disabled={loading}>
+              {loading ? "Signing up..." : "Sign Up"}
             </button>
 
             <p className="login-link">

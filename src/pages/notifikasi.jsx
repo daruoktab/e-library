@@ -1,36 +1,46 @@
-import React from "react";
+import React, { useState, useEffect } from "react";
 import "../styles/notifikasi.css";
 
+const mockNotifications = [
+  { id: 1, type: 'success', title: 'Success', message: 'Book loan was successful.' },
+  { id: 2, type: 'reminder', title: 'Reminder', message: 'Your book loan is due soon.' },
+  { id: 3, type: 'warning', title: 'Warning', message: 'Your book loan is overdue.' },
+];
+
 function Notifikasi() {
+  const [notifications, setNotifications] = useState([]);
+
+  useEffect(() => {
+    // Simulate fetching notifications
+    setNotifications(mockNotifications);
+  }, []);
+
+  const getIcon = (type) => {
+    switch (type) {
+      case 'success':
+        return '✔';
+      case 'reminder':
+        return '!';
+      case 'warning':
+        return '✖';
+      default:
+        return '';
+    }
+  };
+
   return (
     <div className="notifikasi-container">
-      <h2 className="notifikasi-title">Notifikasi</h2>
+      <h2 className="notifikasi-title">Notifications</h2>
 
-      <div className="notifikasi-box success">
-        <div className="icon">✔</div>
-        <div className="text">
-          <h4>Berhasil</h4>
-          <p>Peminjaman buku berhasil dibuat</p>
+      {notifications.map(notif => (
+        <div className={`notifikasi-box ${notif.type}`} key={notif.id}>
+          <div className="icon">{getIcon(notif.type)}</div>
+          <div className="text">
+            <h4>{notif.title}</h4>
+            <p>{notif.message}</p>
+          </div>
         </div>
-      </div>
-
-      <div className="notifikasi-box reminder">
-        <div className="icon">!</div>
-        <div className="text">
-          <h4>Pengingat</h4>
-          <p>
-            Buku yang dipinjam pada tanggal 24/06/2025 akan segera jatuh tempo
-          </p>
-        </div>
-      </div>
-
-      <div className="notifikasi-box warning">
-        <div className="icon">✖</div>
-        <div className="text">
-          <h4>Peringatan</h4>
-          <p>Buku yang dipinjam pada tanggal 26/03/2025 sudah jatuh tempo</p>
-        </div>
-      </div>
+      ))}
     </div>
   );
 }

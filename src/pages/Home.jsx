@@ -1,127 +1,179 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import "../styles/home.css";
+// import apiClient from "../utils/api.js";
+
+const mockBooks = [
+  { id: 1, title: 'The Lord of the Rings', author: 'J.R.R. Tolkien', category: 'Fantasy', stock: 10, cover: 'https://via.placeholder.com/150x200?text=Book+Cover' },
+  { id: 2, title: 'Pride and Prejudice', author: 'Jane Austen', category: 'Romance', stock: 5, cover: 'https://via.placeholder.com/150x200?text=Book+Cover' },
+  { id: 3, title: 'To Kill a Mockingbird', author: 'Harper Lee', category: 'Classic', stock: 8, cover: 'https://via.placeholder.com/150x200?text=Book+Cover' },
+  { id: 4, title: '1984', author: 'George Orwell', category: 'Classic', stock: 12, cover: 'https://via.placeholder.com/150x200?text=Book+Cover' },
+  { id: 5, title: 'The Hobbit', author: 'J.R.R. Tolkien', category: 'Fantasy', stock: 7, cover: 'https://via.placeholder.com/150x200?text=Book+Cover' },
+];
 
 export default function Home() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(false);
   const [keyword, setKeyword] = useState("");
-  const [genre, setGenre] = useState("");
-  const [year, setYear] = useState("");
-  const [page, setPage] = useState(1);
-  const [sort, setSort] = useState("asc");
+  const [category, setCategory] = useState("");
+  const [author, setAuthor] = useState("");
   const [error, setError] = useState("");
-
-  const API_BASE = "https://bukuacak-9bdcb4ef2605.herokuapp.com/api/v1/book";
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const delay = setTimeout(() => {
-      fetchBooks();
-    }, 500);
-    return () => clearTimeout(delay);
-  }, [keyword, genre, year, sort, page]);
+    fetchBooks();
+  }, []);
 
-  const fetchBooks = async () => {
+  useEffect(() => {
+    filterBooks();
+  }, [keyword, category, author]);
+
+  const fetchBooks = () => {
     setLoading(true);
     setError("");
 
     try {
-      const params = new URLSearchParams({
-        sort,
-        page,
-        year,
-        genre,
-        keyword,
-      });
-
-      const response = await fetch(`${API_BASE}?${params.toString()}`);
-      if (!response.ok) {
-        throw new Error(`Gagal memuat data (status: ${response.status})`);
-      }
-
-      const data = await response.json();
-      const bookList =
-        data.books || data.data || data.results || data.items || [];
-
-      setBooks(bookList);
+      // Real API call when backend is available:
+      // const response = await apiClient.get("/books");
+      // setBooks(response.data);
+      
+      // Mock data for now
+      setBooks(mockBooks);
     } catch (error) {
-      console.error("Gagal memuat data buku:", error);
-      setError("Terjadi kesalahan saat memuat data buku.");
+      console.error("Failed to fetch books:", error);
+      setError("Failed to fetch books.");
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSearch = () => {
-    fetchBooks();
+  const filterBooks = () => {
+    try {
+      // Real API calls when backend is available:
+      // if (keyword) {
+      //   const response = await apiClient.get(`/books/search?keyword=${keyword}`);
+      //   setBooks(response.data);
+      // } else if (category) {
+      //   const response = await apiClient.get(`/books/filter/category?category=${category}`);
+      //   setBooks(response.data);
+      // } else if (author) {
+      //   const response = await apiClient.get(`/books/filter/author?author=${author}`);
+      //   setBooks(response.data);
+      // } else {
+      //   fetchBooks();
+      // }
+      
+      // Mock filtering
+      let filteredBooks = mockBooks;
+      
+      if (keyword) {
+        filteredBooks = filteredBooks.filter(book =>
+          book.title.toLowerCase().includes(keyword.toLowerCase()) ||
+          book.author.toLowerCase().includes(keyword.toLowerCase())
+        );
+      }
+      
+      if (category) {
+        filteredBooks = filteredBooks.filter(book => book.category === category);
+      }
+      
+      if (author) {
+        filteredBooks = filteredBooks.filter(book =>
+          book.author.toLowerCase().includes(author.toLowerCase())
+        );
+      }
+
+      setBooks(filteredBooks);
+    } catch (error) {
+      console.error("Failed to filter books:", error);
+    }
+  };
+
+  const handleBookClick = (bookId) => {
+    navigate(`/detailBuku`, { state: { bookId } });
+  };
+
+  const handleBorrowClick = (book) => {
+    navigate(`/pinjamBuku/${book.id}`, { state: { book } });
   };
 
   return (
     <div className="home-container">
-      {/* 🔍 Search Bar */}
+      <h1 className="page-title">Browse Books</h1>
+
       <div className="search-container">
         <input
           type="text"
-          placeholder="Search your book"
+          placeholder="Search books by title or author..."
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && handleSearch()}
+          className="search-input"
         />
-        <button onClick={handleSearch}>
-          <i className="fa fa-search"></i>
-        </button>
       </div>
 
-      {/* 🧩 Filter */}
       <div className="filter-container">
         <div className="filter-group">
-          <label>Genre</label>
-          <select value={genre} onChange={(e) => setGenre(e.target.value)}>
-            <option value="">Pilih Genre Buku</option>
+          <label>Category</label>
+          <select value={category} onChange={(e) => setCategory(e.target.value)}>
+            <option value="">All Categories</option>
+            <option value="Fantasy">Fantasy</option>
             <option value="Romance">Romance</option>
-            <option value="Fiksi">Fiksi</option>
-            <option value="Edukasi">Edukasi</option>
-            <option value="Motivasi">Motivasi</option>
+            <option value="Classic">Classic</option>
+            <option value="Science Fiction">Science Fiction</option>
           </select>
         </div>
 
         <div className="filter-group">
-          <label>Tahun Terbit</label>
+          <label>Author</label>
           <input
-            type="number"
-            placeholder="Contoh: 2022"
-            value={year}
-            onChange={(e) => setYear(e.target.value)}
+            type="text"
+            placeholder="Filter by author..."
+            value={author}
+            onChange={(e) => setAuthor(e.target.value)}
           />
         </div>
+
+        <button
+          type="button"
+          className="clear-filters-btn"
+          onClick={() => {
+            setKeyword("");
+            setCategory("");
+            setAuthor("");
+          }}
+        >
+          Clear Filters
+        </button>
       </div>
 
-      {/* 📚 Daftar Buku */}
       <div className="books-container">
         {loading ? (
-          <p className="loading">Memuat data buku...</p>
+          <p className="loading">Loading books...</p>
         ) : error ? (
           <p className="error">{error}</p>
         ) : books.length === 0 ? (
-          <p className="no-data">Tidak ada buku ditemukan</p>
+          <p className="no-data">No books found</p>
         ) : (
-          books.map((book, index) => {
-            const title =
-              typeof book.title === "object"
-                ? book.title?.name || "Tanpa Judul"
-                : book.title || "Tanpa Judul";
-
-            const image =
-              book.image?.url ||
-              book.image ||
-              "https://via.placeholder.com/150?text=No+Image";
-
-            return (
-              <div className="book-card" key={index}>
-                <img src={image} alt={title} />
-                <h3>{title}</h3>
+          books.map((book) => (
+            <div className="book-card" key={book.id}>
+              <div className="book-cover" onClick={() => handleBookClick(book.id)}>
+                <img src={book.cover} alt={book.title} />
               </div>
-            );
-          })
+              <div className="book-card-info">
+                <h3 className="book-title">{book.title}</h3>
+                <p className="book-author">by {book.author}</p>
+                <p className="book-category">{book.category}</p>
+                <p className="book-stock">Stock: <strong>{book.stock}</strong></p>
+                <button
+                  type="button"
+                  className="borrow-btn-card"
+                  onClick={() => handleBorrowClick(book)}
+                >
+                  Borrow
+                </button>
+              </div>
+            </div>
+          ))
         )}
       </div>
     </div>
